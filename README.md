@@ -198,3 +198,7 @@ prisma/
 - Integrate Resend (or preferred email service) for contact & maintenance notifications.
 - Harden admin with multi-user support or role-based access if needed.
 - For Coolify deployment on se7en, follow [DEPLOY_COOLIFY.md](/Users/Apple/Desktop/11011/uph/DEPLOY_COOLIFY.md).
+
+## Google Analytics
+
+Production builds use GA4 measurement ID `G-4C0HF4RPM7` by default. Set `NEXT_PUBLIC_GA_ID` before building to override it, then rebuild and deploy. Development runs do not load Analytics unless an ID is explicitly configured. In the GA4 web stream, enable enhanced measurement and page changes based on browser history to track client-side navigation; verify collection using Realtime or DebugView.

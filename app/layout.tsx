@@ -1,3 +1,4 @@
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import './globals.css';
 import 'leaflet/dist/leaflet.css';
 import AdsBySe7enInc from '@/components/AdsBySe7enInc';
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }){
         <StructuredData type="organization" />
       </head>
       <body>
+        <GoogleAnalytics />
         <NavBar />
         <main className="">{children}</main>
         <Footer />
