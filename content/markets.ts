@@ -16,9 +16,7 @@
 
 export type MarketKind = 'state' | 'town' | 'nearby';
 
-export type DistanceFact = {
-  /** City of the Atlas property this distance is measured to. */
-  toCity: string;
+export type TravelFact = {
   /** Human label for the destination, e.g. "6 Main St, Howland". */
   toLabel: string;
   miles: number;
@@ -26,6 +24,25 @@ export type DistanceFact = {
   /** Where the figure came from. Shown to the user. */
   source: string;
   /** ISO date the figure was last checked. Shown to the user. */
+  verifiedOn: string;
+};
+
+export type DistanceFact = TravelFact & {
+  /** City of the Atlas property this distance is measured to. */
+  toCity: string;
+};
+
+/**
+ * One verified statement about a town.
+ *
+ * Every entry carries the source it came from and the date it was checked.
+ * If a claim cannot be attributed, it does not go in this file.
+ */
+export type LocalGuideEntry = {
+  heading: string;
+  body: string;
+  source: string;
+  sourceUrl?: string;
   verifiedOn: string;
 };
 
@@ -50,11 +67,18 @@ export type Market = {
   nearbyDistances: DistanceFact[];
   /** Map centre. */
   center: { lat: number; lng: number } | null;
-  /** Verified local context. Ships empty; see file header. */
-  localGuide: Array<{ heading: string; body: string }>;
+  /** Verified local context. Every entry is sourced; see file header. */
+  localGuide: LocalGuideEntry[];
+  /**
+   * Driving times from this town to the places renters actually ask about:
+   * work, a hospital, the interstate. Measured, not estimated.
+   */
+  drivingTimes: TravelFact[];
 };
 
 const OSRM_SOURCE = 'OpenStreetMap driving route (OSRM), town centre to property';
+const OSRM_TOWN = 'OpenStreetMap driving route (OSRM)';
+const CHECKED = '2026-12-25';
 
 export const MARKETS: Market[] = [
   {
@@ -73,6 +97,7 @@ export const MARKETS: Market[] = [
     nearbyDistances: [],
     center: { lat: 45.0, lng: -69.0 },
     localGuide: [],
+    drivingTimes: [],
   },
   {
     slug: 'howland-maine',
@@ -89,7 +114,28 @@ export const MARKETS: Market[] = [
     matchCities: ['Howland'],
     nearbyDistances: [],
     center: { lat: 45.241585, lng: -68.657025 },
-    localGuide: [],
+    localGuide: [
+      {
+        heading: 'Where the town sits',
+        body:
+          'Howland is in Penobscot County, at the point where the Piscataquis River joins the Penobscot. The Howland Dam stands at that confluence; a fish bypass was built around it in 2015 to reopen the river to sea-run fish.',
+        source: 'Natural Resources Council of Maine, Penobscot River Restoration',
+        sourceUrl: 'https://www.nrcm.org/news/penobscot-river-restoration-celebrates-final-milestone/',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Schools',
+        body:
+          'Howland is served by SAD 31, which it shares with Enfield, Edinburg, Maxfield and Passadumkeag. Penobscot Valley High School, the district\u2019s only 9\u201312 school, is in Howland itself, so secondary students do not leave town for school.',
+        source: 'Maine Department of Education; Penobscot Valley High School',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Penobscot_Valley_High_School',
+        verifiedOn: CHECKED,
+      },
+    ],
+    drivingTimes: [
+      { toLabel: 'Bangor', miles: 33.8, driveMinutes: 39, source: OSRM_TOWN, verifiedOn: CHECKED },
+      { toLabel: 'Lincoln', miles: 13.1, driveMinutes: 20, source: OSRM_TOWN, verifiedOn: CHECKED },
+    ],
   },
   {
     slug: 'pittsfield-maine',
@@ -106,7 +152,35 @@ export const MARKETS: Market[] = [
     matchCities: ['Pittsfield'],
     nearbyDistances: [],
     center: { lat: 44.7826, lng: -69.3839 },
-    localGuide: [],
+    localGuide: [
+      {
+        heading: 'Work in town',
+        body:
+          'Cianbro, the construction firm, is headquartered on Main Street and is Pittsfield\u2019s largest employer. Northern Light Sebasticook Valley Hospital and Maine Central Institute are the other two large employers in town, so a sizeable share of jobs here are within the town rather than a commute away.',
+        source: 'Town of Pittsfield; Cianbro',
+        sourceUrl: 'https://www.cianbro.com/',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Schools',
+        body:
+          'Pittsfield contracts its high school education to Maine Central Institute, an independent town academy on Main Street that takes public students from Pittsfield, Detroit and Burnham alongside its private and boarding students.',
+        source: 'Town of Pittsfield; Maine Central Institute',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Healthcare',
+        body:
+          'Northern Light Sebasticook Valley Hospital is in Pittsfield itself, which is unusual for a town this size in central Maine \u2014 most of our other markets drive to one.',
+        source: 'Northern Light Health',
+        sourceUrl: 'https://northernlighthealth.org/',
+        verifiedOn: CHECKED,
+      },
+    ],
+    drivingTimes: [
+      { toLabel: 'Waterville', miles: 22.4, driveMinutes: 28, source: OSRM_TOWN, verifiedOn: CHECKED },
+      { toLabel: 'Bangor', miles: 37.4, driveMinutes: 44, source: OSRM_TOWN, verifiedOn: CHECKED },
+    ],
   },
   {
     slug: 'dexter-maine',
@@ -123,7 +197,36 @@ export const MARKETS: Market[] = [
     matchCities: ['Dexter'],
     nearbyDistances: [],
     center: { lat: 45.0234, lng: -69.2916 },
-    localGuide: [],
+    localGuide: [
+      {
+        heading: 'Lake Wassookeag',
+        body:
+          'Dexter sits beside Lake Wassookeag, roughly 1,400 acres, just east of the town centre. It is the town\u2019s main recreation spot and is open for swimming, boating and fishing.',
+        source: 'Town of Dexter',
+        sourceUrl: 'https://www.dextermaine.org/',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Schools',
+        body:
+          'Dexter Regional High School is at 12 Abbott Hill Road, in town. Elementary and middle schooling is handled locally as well, so the school run stays inside Dexter.',
+        source: 'Dexter Regional High School, AOS 94',
+        sourceUrl: 'https://www.aos94.org/',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Healthcare',
+        body:
+          'There is no hospital in Dexter. The nearest is Northern Light Mayo Hospital in Dover-Foxcroft, about a 24-minute drive, with Northern Light Sebasticook Valley Hospital in Pittsfield roughly 33 minutes away.',
+        source: 'Northern Light Health; drive times measured on OpenStreetMap (OSRM)',
+        verifiedOn: CHECKED,
+      },
+    ],
+    drivingTimes: [
+      { toLabel: 'Newport (I-95 access)', miles: 14.6, driveMinutes: 22, source: OSRM_TOWN, verifiedOn: CHECKED },
+      { toLabel: 'Dover-Foxcroft (Mayo Hospital)', miles: 13.3, driveMinutes: 24, source: OSRM_TOWN, verifiedOn: CHECKED },
+      { toLabel: 'Bangor', miles: 44.3, driveMinutes: 57, source: OSRM_TOWN, verifiedOn: CHECKED },
+    ],
   },
   {
     slug: 'dover-foxcroft-maine',
@@ -140,7 +243,36 @@ export const MARKETS: Market[] = [
     matchCities: ['Dover-Foxcroft', 'Dover Foxcroft'],
     nearbyDistances: [],
     center: { lat: 45.1865074, lng: -69.229795 },
-    localGuide: [],
+    localGuide: [
+      {
+        heading: 'The county seat',
+        body:
+          'Dover-Foxcroft is the seat of Piscataquis County, so the county offices and courthouse are here. The town was formed in 1922 when Dover and Foxcroft, facing each other across the Piscataquis River, merged into one.',
+        source: 'Town of Dover-Foxcroft community profile',
+        sourceUrl: 'https://www.dover-foxcroft.org/237/Community-Profile',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Healthcare',
+        body:
+          'Northern Light Mayo Hospital, previously Mayo Regional Hospital, is in town and is one of the largest employers in the county.',
+        source: 'Town of Dover-Foxcroft; Piscataquis Chamber of Commerce',
+        sourceUrl: 'https://www.piscataquischamber.com/town-of-piscataquis/',
+        verifiedOn: CHECKED,
+      },
+      {
+        heading: 'Schools',
+        body:
+          'RSU 68 runs the public schools for pre-kindergarten through grade 8. High school students attend Foxcroft Academy, an independent academy in town that takes the district\u2019s students under contract.',
+        source: 'Town of Dover-Foxcroft; RSU 68',
+        sourceUrl: 'https://www.dover-foxcroft.org/237/Community-Profile',
+        verifiedOn: CHECKED,
+      },
+    ],
+    drivingTimes: [
+      { toLabel: 'Bangor', miles: 36.8, driveMinutes: 61, source: OSRM_TOWN, verifiedOn: CHECKED },
+      { toLabel: 'Dexter', miles: 13.3, driveMinutes: 24, source: OSRM_TOWN, verifiedOn: CHECKED },
+    ],
   },
   {
     slug: 'lincoln-maine',
@@ -166,7 +298,16 @@ export const MARKETS: Market[] = [
       },
     ],
     center: { lat: 45.3622432, lng: -68.504716 },
-    localGuide: [],
+    localGuide: [
+      {
+        heading: 'Why Howland is the one we list',
+        body:
+          'Howland is 21 minutes from Lincoln. Our other buildings are not realistic alternatives from here: Dexter is about 60 miles and Pittsfield about 84, both well over an hour and a half. We would rather say so than pad this page.',
+        source: 'Drive times measured on OpenStreetMap (OSRM)',
+        verifiedOn: CHECKED,
+      },
+    ],
+    drivingTimes: [],
   },
 ];
 

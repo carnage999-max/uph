@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { MapPin, Clock, Route as RouteIcon, Building2 } from 'lucide-react';
+import { MapPin, Clock, Route as RouteIcon, Building2, Car } from 'lucide-react';
 
 import PropertyCard from '@/components/PropertyCard';
 import MaineMap from '@/components/MaineMap';
@@ -216,15 +216,77 @@ export default async function MarketPage({ params }: { params: Promise<{ market:
         )}
       </section>
 
-      {/* Verified local context. Renders nothing until real facts are supplied. */}
+      {/* Driving times renters actually ask about. Measured, not estimated. */}
+      {market.drivingTimes.length > 0 ? (
+        <section className={`${styles.container} space-y-6`}>
+          <SectionHeading
+            title="Getting around"
+            description="Driving distance and time along real roads, from the town centre."
+          />
+          <div className="max-w-3xl overflow-hidden rounded-2xl border border-[rgba(201,162,39,0.18)]">
+            <table className="w-full border-collapse text-left text-sm">
+              <caption className="sr-only">
+                Driving distances and times from {market.town}, Maine
+              </caption>
+              <thead>
+                <tr className="bg-white/5 text-[#e8e8e8]">
+                  <th scope="col" className="px-4 py-3 font-semibold">Destination</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Distance</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Drive time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {market.drivingTimes.map((fact) => (
+                  <tr key={fact.toLabel} className="border-t border-white/8">
+                    <th scope="row" className="px-4 py-3 font-medium text-[#d0d0d0]">
+                      <span className="inline-flex items-center gap-2">
+                        <Car className="h-4 w-4 shrink-0 text-[#c9a227]" aria-hidden="true" />
+                        {fact.toLabel}
+                      </span>
+                    </th>
+                    <td className="px-4 py-3 text-[#b0b0b0]">{fact.miles} mi</td>
+                    <td className="px-4 py-3 text-[#b0b0b0]">{fact.driveMinutes} min</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="max-w-3xl text-xs text-[#6b7280]">
+            Measured on {market.drivingTimes[0].source}, checked{' '}
+            {market.drivingTimes[0].verifiedOn}. Driving routes only — these are not walking
+            distances, and winter conditions are not accounted for.
+          </p>
+        </section>
+      ) : null}
+
+      {/* Verified local context. Every claim carries the source it came from. */}
       {market.localGuide.length > 0 ? (
         <section className={`${styles.container} space-y-6`}>
-          <SectionHeading title={`About ${market.town}`} />
+          <SectionHeading
+            title={`About ${market.town}`}
+            description="Local facts with the source we checked them against, so you can verify any of it yourself."
+          />
           <div className="grid gap-6 sm:grid-cols-2">
             {market.localGuide.map((entry) => (
-              <div key={entry.heading} className={`${styles.card} ${styles.cardPad}`}>
+              <div key={entry.heading} className={`${styles.card} ${styles.cardPad} flex flex-col`}>
                 <h3 className={styles.h3}>{entry.heading}</h3>
-                <p className={`mt-2 text-sm leading-relaxed ${styles.muted}`}>{entry.body}</p>
+                <p className={`mt-2 flex-1 text-sm leading-relaxed ${styles.muted}`}>{entry.body}</p>
+                <p className="mt-4 border-t border-white/8 pt-3 text-xs text-[#6b7280]">
+                  Source:{' '}
+                  {entry.sourceUrl ? (
+                    <a
+                      href={entry.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 transition hover:text-[#e5c878]"
+                    >
+                      {entry.source}
+                    </a>
+                  ) : (
+                    entry.source
+                  )}
+                  . Checked {entry.verifiedOn}.
+                </p>
               </div>
             ))}
           </div>
