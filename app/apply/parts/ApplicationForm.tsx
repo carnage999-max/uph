@@ -6,6 +6,7 @@ import type { Property } from '@/lib/types';
 import SignatureCanvas from 'react-signature-canvas';
 import { ChevronLeft, ChevronRight, Upload, X, Check } from 'lucide-react';
 import Captcha from './Captcha';
+import { track } from '@/lib/analytics';
 
 type Reference = {
   name: string;
@@ -211,6 +212,9 @@ async function readResponseBody(response: Response): Promise<{ error?: string; o
 
 export default function ApplicationForm({ properties }: { properties: Property[] }){
   const [currentStep, setCurrentStep] = useState(1);
+  // Counts a genuine start (the applicant moved past the first step), not a
+  // page view, and only once per mount.
+  const applicationStartTracked = useRef(false);
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM_DATA);
   const [loading, setLoading] = useState(false);
   const [ok, setOk] = useState<string | null>(null);
@@ -239,6 +243,13 @@ export default function ApplicationForm({ properties }: { properties: Property[]
   const labelClass = 'mb-1 block text-sm font-semibold text-[#e8e8e8]';
   const sectionDividerClass = 'mt-6 border-t border-white/10 pt-6';
   const inlinePanelClass = 'rounded-xl border border-white/8 bg-white/4 p-4';
+
+  useEffect(() => {
+    if (currentStep > 1 && !applicationStartTracked.current){
+      applicationStartTracked.current = true;
+      track('application_start', { page_path: '/apply' });
+    }
+  }, [currentStep]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -514,6 +525,10 @@ export default function ApplicationForm({ properties }: { properties: Property[]
       const j = await readResponseBody(res);
       if(!res.ok) throw new Error(j.error || 'Failed to submit application');
       
+      // Server-confirmed submission only: fired after a 2xx, so a failed or
+      // abandoned attempt is never counted as a conversion.
+      track('application_submit', { page_path: '/apply' });
+
       setOk('Thank you! Your application has been submitted successfully. We will contact you shortly.');
       setFormData(INITIAL_FORM_DATA);
       setCurrentStep(1);

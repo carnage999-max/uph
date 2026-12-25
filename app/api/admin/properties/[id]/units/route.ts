@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 type UnitPayload = {
   label?: string;
+  description?: string;
   bedrooms?: string | number;
   bathrooms?: string | number;
   sqft?: string | number;
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     return NextResponse.json({ message: 'Bedrooms, bathrooms, and square footage must be numbers.' }, { status: 400 });
   }
 
+  const description = String(payload.description ?? '').trim();
   const available = payload.available === undefined ? true : Boolean(payload.available);
   const isHidden = Boolean(payload.isHidden);
 
@@ -64,6 +66,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     data: {
       propertyId: id,
       label,
+      description: description || null,
       bedrooms,
       bathrooms,
       sqft,

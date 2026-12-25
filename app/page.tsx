@@ -10,17 +10,23 @@ import {
   BadgeCheck,
   MessageCircle,
 } from 'lucide-react';
-import { listProperties } from '@/lib/properties';
+import { listPropertiesResult } from '@/lib/properties';
 import MaineMap from '@/components/MaineMap';
+import Link from 'next/link';
 import { createMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
+import { toMapMarkers } from '@/lib/map-markers';
+import { getLocationMarkets, marketPath } from '@/content/markets';
+import { CREDIT_POLICY, MANAGEMENT_POLICY, PET_POLICY } from '@/content/policies';
 
-export const dynamic = 'force-dynamic';
+// Published inventory changes reach the page within five minutes instead of
+// forcing an uncached database read on every single request.
+export const revalidate = 300;
 
 export const metadata: Metadata = createMetadata({
-  title: 'Home',
+  title: 'Apartments for Rent in Central Maine',
   description:
-    'Premium residential apartments across Maine. Pet-friendly with $200 one-time fee, bad credit OK, and responsive ownership.',
+    'Owner-managed apartments for rent across central Maine \u2014 Howland, Pittsfield, Dexter and Dover-Foxcroft. Current availability, rent and online applications.',
   url: '/',
 });
 
@@ -45,7 +51,7 @@ function SectionHeading({
 }
 
 export default async function HomePage() {
-  const properties = await listProperties();
+  const { properties, ok: listingsOk } = await listPropertiesResult();
   return (
     <div className="space-y-20 pb-8">
       <HeroSlider
@@ -54,8 +60,8 @@ export default async function HomePage() {
           '/images/hero/pittsfield-front.jpeg',
           '/images/hero/dexter-front.jpeg',
         ]}
-        headline="Strength in Every Address."
-        subtext="Premium residential holdings across Maine — managed with permanence, care, and responsive service."
+        headline="Apartments for Rent in Central Maine"
+        subtext="Strength in Every Address. Owner-managed apartments in Howland, Pittsfield, Dexter and Dover-Foxcroft — with current availability and online applications."
       />
 
       <section className={styles.container}>
@@ -63,18 +69,18 @@ export default async function HomePage() {
           {[
             {
               icon: Heart,
-              title: 'Pet Friendly',
-              copy: '$200 one-time fee',
+              title: PET_POLICY.headline,
+              copy: PET_POLICY.short,
             },
             {
               icon: BadgeCheck,
-              title: 'Bad Credit OK',
-              copy: 'We work with you',
+              title: CREDIT_POLICY.headline,
+              copy: CREDIT_POLICY.short,
             },
             {
               icon: MessageCircle,
-              title: 'Responsive Owners',
-              copy: 'Quick communication',
+              title: MANAGEMENT_POLICY.headline,
+              copy: MANAGEMENT_POLICY.short,
             },
           ].map(({ icon: Icon, title, copy }) => (
             <div
@@ -146,12 +152,43 @@ export default async function HomePage() {
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {properties.length === 0 ? (
             <div className={`${styles.card} ${styles.cardPad} text-sm ${styles.muted}`}>
-              New listings will appear here soon. Check back shortly.
+              {listingsOk
+                ? 'New listings will appear here soon. Check back shortly.'
+                : 'We could not load current listings just now. Please try again shortly, or call 207-947-1999 and we will tell you what is open.'}
             </div>
           ) : (
             properties.map((p) => <PropertyCard key={p.id} p={p} />)
           )}
         </div>
+      </section>
+
+      <section className={`${styles.container} space-y-6`}>
+        <SectionHeading
+          title="Browse by Location"
+          description="Every town we rent in, as plain links — no map required."
+        />
+        <ul className="flex flex-wrap gap-3">
+          <li>
+            <Link
+              href="/apartments/maine"
+              className="inline-block rounded-full border border-[rgba(201,162,39,0.25)] px-4 py-2 text-sm text-[#d0d0d0] transition hover:border-[rgba(201,162,39,0.5)] hover:text-[#e5c878]"
+            >
+              All Maine apartments
+            </Link>
+          </li>
+          {getLocationMarkets().map((market) => (
+            <li key={market.slug}>
+              <Link
+                href={marketPath(market)}
+                className="inline-block rounded-full border border-[rgba(201,162,39,0.25)] px-4 py-2 text-sm text-[#d0d0d0] transition hover:border-[rgba(201,162,39,0.5)] hover:text-[#e5c878]"
+              >
+                {market.kind === 'nearby'
+                  ? `Apartments near ${market.town}`
+                  : `Apartments in ${market.town}`}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className={`${styles.container}`}>
@@ -160,7 +197,7 @@ export default async function HomePage() {
           description="Interactive map — click pins to open the property listing."
         />
         <div className={`${styles.card} mt-6 overflow-hidden p-2 sm:p-3`}>
-          <MaineMap />
+          <MaineMap markers={toMapMarkers(properties)} />
         </div>
       </section>
     </div>

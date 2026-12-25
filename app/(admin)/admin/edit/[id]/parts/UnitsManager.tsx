@@ -15,6 +15,7 @@ type Props = {
 type UnitDraft = {
   id: string;
   label: string;
+  description: string;
   bedrooms: string;
   bathrooms: string;
   sqft: string;
@@ -26,6 +27,7 @@ type UnitDraft = {
 
 type NewUnitState = {
   label: string;
+  description: string;
   bedrooms: string;
   bathrooms: string;
   sqft: string;
@@ -39,6 +41,7 @@ type NewUnitState = {
 function createEmptyNewUnit(): NewUnitState{
   return {
     label: '',
+    description: '',
     bedrooms: '',
     bathrooms: '',
     sqft: '',
@@ -57,6 +60,7 @@ export default function UnitsManager({ propertyId, units }: Props){
     units.map((unit)=> ({
       id: unit.id,
       label: unit.label,
+      description: unit.description ?? '',
       bedrooms: String(unit.bedrooms ?? ''),
       bathrooms: String(unit.bathrooms ?? ''),
       sqft: String(unit.sqft ?? ''),
@@ -94,6 +98,7 @@ export default function UnitsManager({ propertyId, units }: Props){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         label: draft.label,
+        description: draft.description,
         bedrooms: draft.bedrooms,
         bathrooms: draft.bathrooms,
         sqft: draft.sqft,
@@ -235,6 +240,7 @@ export default function UnitsManager({ propertyId, units }: Props){
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           label: newUnit.label,
+          description: newUnit.description,
           bedrooms: newUnit.bedrooms,
           bathrooms: newUnit.bathrooms,
           sqft: newUnit.sqft,
@@ -305,6 +311,12 @@ export default function UnitsManager({ propertyId, units }: Props){
             <Field label="Bathrooms" value={newUnit.bathrooms} onChange={(value)=> setNewUnit((current)=> ({ ...current, bathrooms: value }))} placeholder="e.g., 1" />
             <Field label="Square feet" value={newUnit.sqft} onChange={(value)=> setNewUnit((current)=> ({ ...current, sqft: value }))} placeholder="e.g., 850" />
           </div>
+          <TextAreaField
+            label="Description"
+            value={newUnit.description}
+            onChange={(value)=> setNewUnit((current)=> ({ ...current, description: value }))}
+            placeholder="Optional. What makes this unit different — layout, floor, view, recent work. Shown publicly on the listing."
+          />
           <div className="flex flex-wrap gap-4 text-xs font-semibold text-gray-600">
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" checked={newUnit.available} onChange={(event)=> setNewUnit((current)=> ({ ...current, available: event.target.checked }))} />
@@ -395,6 +407,12 @@ export default function UnitsManager({ propertyId, units }: Props){
                     <Field label="Bathrooms" value={unit.bathrooms} onChange={(value)=> updateDraft(unit.id, { bathrooms: value })} />
                     <Field label="Square feet" value={unit.sqft} onChange={(value)=> updateDraft(unit.id, { sqft: value })} />
                   </div>
+                  <TextAreaField
+                    label="Description"
+                    value={unit.description}
+                    onChange={(value)=> updateDraft(unit.id, { description: value })}
+                    placeholder="Optional. Shown publicly on the listing."
+                  />
                   <div className="grid gap-3 sm:grid-cols-3">
                     <Field label="Rent" value={unit.rent} onChange={(value)=> updateDraft(unit.id, { rent: value })} />
                     <div className="space-y-2">
@@ -474,6 +492,21 @@ type FieldProps = {
   onChange: (value: string)=> void;
   placeholder?: string;
 };
+
+function TextAreaField({ label, value, onChange, placeholder }: FieldProps){
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-semibold text-gray-700">{label}</label>
+      <textarea
+        className={styles.adminTextarea}
+        rows={3}
+        value={value}
+        onChange={(event)=> onChange(event.target.value)}
+        placeholder={placeholder}
+      />
+    </div>
+  );
+}
 
 function Field({ label, value, onChange, placeholder }: FieldProps){
   return (

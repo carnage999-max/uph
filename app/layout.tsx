@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }){
         <Script
           src="https://hiring.se7eninc.com/widget.js"
           data-icon="Building2"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       </body>
     </html>

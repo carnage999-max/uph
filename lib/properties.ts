@@ -57,6 +57,7 @@ function mapUnit(unit: any): Unit{
   return {
     id: unit.id,
     label: unit.label,
+    description: unit.description ?? '',
     bedrooms: unit.bedrooms,
     bathrooms: unit.bathrooms,
     sqft: unit.sqft,
@@ -78,8 +79,31 @@ function mapUnit(unit: any): Unit{
   };
 }
 
-export async function listProperties(){
+/**
+ * Result-carrying variant of listProperties.
+ *
+ * An unreachable database and a genuinely empty catalog both used to come back
+ * as `[]`, so a failed build could silently publish "no listings yet" as if it
+ * were the truth. Callers that render public copy or build a sitemap need to
+ * tell the two apart.
+ */
+export async function listPropertiesResult(): Promise<{ properties: Property[]; ok: boolean }>{
   try {
+    const properties = await listPropertiesOrThrow();
+    return { properties, ok: true };
+  } catch (err) {
+    console.error('[listPropertiesResult] database unavailable:', err);
+    return { properties: [], ok: false };
+  }
+}
+
+export async function listProperties(){
+  const { properties } = await listPropertiesResult();
+  return properties;
+}
+
+async function listPropertiesOrThrow(): Promise<Property[]>{
+  {
     console.log('[listProperties] Starting...');
     const properties = await prisma.property.findMany({
       select: {
@@ -120,6 +144,7 @@ export async function listProperties(){
           select: {
             id: true,
             label: true,
+            description: true,
             bedrooms: true,
             bathrooms: true,
             sqft: true,
@@ -146,14 +171,6 @@ export async function listProperties(){
 
     console.log('[listProperties] Found', properties.length, 'properties');
     return properties.map(mapProperty);
-  } catch (err) {
-    // Defensive: if the DB isn't reachable (missing env, network issue, etc.)
-    // log the error and return an empty list so the site doesn't crash.
-    // The real fix is to ensure DATABASE_URL / DATABASE_URL_UNPOOLED are set
-    // in the Amplify environment or via Secrets/SSM.
-    console.error('[listProperties] Error:', JSON.stringify(err, null, 2));
-    console.error('[listProperties] Stack:', err instanceof Error ? err.stack : 'N/A');
-    return [] as Property[];
   }
 }
 
@@ -199,6 +216,7 @@ export async function getPropertyBySlug(slug: string){
           select: {
             id: true,
             label: true,
+            description: true,
             bedrooms: true,
             bathrooms: true,
             sqft: true,
@@ -273,6 +291,7 @@ export async function getPropertyById(id: string){
           select: {
             id: true,
             label: true,
+            description: true,
             bedrooms: true,
             bathrooms: true,
             sqft: true,

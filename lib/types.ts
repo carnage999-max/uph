@@ -1,6 +1,8 @@
 export type Unit = {
   id: string;
   label: string;
+  /** Optional free-text blurb for this specific unit, shown on the listing. */
+  description: string;
   bedrooms: number;
   bathrooms: number;
   sqft: number;

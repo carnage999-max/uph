@@ -2,11 +2,12 @@ import HeroSlider from '@/components/HeroSlider';
 import MaineMap from '@/components/MaineMap';
 import { styles } from '@/lib/constants';
 import { listProperties } from '@/lib/properties';
+import { toMapMarkers } from '@/lib/map-markers';
 import { Building2, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { createMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export const metadata: Metadata = createMetadata({
   title: 'About Us',
@@ -180,7 +181,7 @@ export default async function AboutPage(){
               Explore the same live map from the homepage to see where Atlas Properties is currently active.
             </p>
             <div className="overflow-hidden rounded-xl border border-white/8">
-              <MaineMap />
+              <MaineMap markers={toMapMarkers(properties)} />
             </div>
           </div>
         </div>

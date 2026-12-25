@@ -11,6 +11,10 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   const data: Record<string, unknown> = {};
   if ('label' in body) data.label = String(body.label || '').trim();
+  if ('description' in body){
+    const description = String(body.description ?? '').trim();
+    data.description = description || null;
+  }
 
   for (const field of ['bedrooms', 'bathrooms', 'sqft'] as const){
     if (field in body){
