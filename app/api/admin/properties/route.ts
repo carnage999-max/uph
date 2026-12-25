@@ -147,6 +147,7 @@ export async function POST(request: NextRequest){
             }
             return {
               label: unitPayload.label,
+              description: String(unitPayload.description ?? '').trim() || null,
               bedrooms,
               bathrooms,
               sqft,

@@ -14,6 +14,7 @@ import {
   getVisibleUnits,
   isPropertyAvailable,
 } from '@/lib/property-display';
+import { track } from '@/lib/analytics';
 
 type GalleryUnit = { unit: Unit; index: number };
 
@@ -34,6 +35,14 @@ export default function PropertyDetailClient({ property }: { property: Property 
     : propertyAvailable
       ? 'Available Now'
       : 'Join Waitlist';
+
+  useEffect(() => {
+    track('view_property', {
+      property_slug: property.slug,
+      market_town: property.city,
+      listing_status: propertyAvailable ? 'available' : 'waitlist',
+    });
+  }, [property.slug, property.city, propertyAvailable]);
 
   const heroImages = useMemo(() => {
     const gallery = property.gallery.length ? property.gallery : [];
@@ -269,6 +278,11 @@ export default function PropertyDetailClient({ property }: { property: Property 
                             <div className="text-sm text-[#b0b0b0]">
                               {unit.bedrooms} BR • {unit.bathrooms} BA • {unit.sqft} sqft
                             </div>
+                            {unit.description ? (
+                              <p className="mt-2 max-w-prose text-sm leading-relaxed text-[#d0d0d0]">
+                                {unit.description}
+                              </p>
+                            ) : null}
                             <div className="mt-1 text-xs uppercase tracking-wide text-[#8f8f8f]">
                               {unit.gallery.length ? `Click to view ${unit.gallery.length} photos` : 'Gallery coming soon'}
                             </div>
@@ -284,7 +298,15 @@ export default function PropertyDetailClient({ property }: { property: Property 
                           <a
                             className={`${styles.btn} ${styles.btnPrimary}`}
                             href={`/contact?property=${encodeURIComponent(property.slug)}&unit=${encodeURIComponent(unit.label)}`}
-                            onClick={(event) => event.stopPropagation()}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              track(unit.available ? 'inquiry_submit' : 'waitlist_join', {
+                                property_slug: property.slug,
+                                market_town: property.city,
+                                unit_label: unit.label,
+                                listing_status: unit.available ? 'available' : 'waitlist',
+                              });
+                            }}
                           >
                             Send Message
                           </a>

@@ -40,11 +40,13 @@ export default function HeroSlider({
           >
             <Image
               src={src}
-              alt={`Hero ${i + 1}`}
+              alt=""
+              aria-hidden="true"
               fill
               className={styles.heroImg}
               priority={i === 0}
-              sizes="100vw"
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              sizes="(max-width: 2048px) 100vw, 2048px"
             />
           </div>
         ))}
@@ -58,7 +60,7 @@ export default function HeroSlider({
                 src="/logo/atlas.png"
                 alt="Atlas Properties logo"
                 fill
-                className="object-cover"
+                className="object-contain"
                 sizes="112px"
                 priority
               />

@@ -21,6 +21,7 @@ const propertyTypeOptions = [
 type UnitForm = {
   id: string;
   label: string;
+  description: string;
   bedrooms: string;
   bathrooms: string;
   sqft: string;
@@ -34,6 +35,7 @@ type UnitForm = {
 const INITIAL_UNIT: UnitForm = {
   id: '',
   label: '',
+  description: '',
   bedrooms: '',
   bathrooms: '',
   sqft: '',
@@ -279,6 +281,7 @@ export default function PropertyCreateWizard(){
         });
         return {
           label: unit.label,
+          description: unit.description,
           bedrooms: unit.bedrooms,
           bathrooms: unit.bathrooms,
           sqft: unit.sqft,
@@ -641,6 +644,16 @@ export default function PropertyCreateWizard(){
                           value={unit.rent}
                           onChange={(value)=> updateUnit(unit.id, { rent: value })}
                           placeholder="e.g., 1250"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-semibold text-gray-700">Description</label>
+                        <textarea
+                          className={styles.adminTextarea}
+                          rows={3}
+                          value={unit.description}
+                          onChange={(event)=> updateUnit(unit.id, { description: event.target.value })}
+                          placeholder="Optional. Shown publicly on the listing."
                         />
                       </div>
                       <div className="grid gap-3 sm:grid-cols-3">
